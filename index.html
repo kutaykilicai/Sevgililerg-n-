@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beni Seviyormusun?</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fce4ec; /* Tatlı pembe arka plan */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            color: #d81b60;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 2px white;
+        }
+
+        .gif-container img {
+            width: 200px;
+            height: auto;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            position: relative;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #yesBtn {
+            background-color: #4caf50;
+            color: white;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        #yesBtn:hover {
+            background-color: #45a049;
+            transform: scale(1.1);
+        }
+
+        #noBtn {
+            background-color: #ef5350;
+            color: white;
+            box-shadow: 0 4px 15px rgba(239, 83, 80, 0.3);
+            transition: left 0.5s ease-out, top 0.5s ease-out;
+        }
+
+        #noBtn.escaping {
+            position: fixed;
+        }
+
+        /* Başarılı olduğunda gösterilecek alan */
+        #successMessage {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        #successMessage h1 {
+            color: #e91e63;
+        }
+
+        /* Arka plan kalpleri */
+        .heart {
+            position: absolute;
+            color: #e91e63;
+            font-size: 20px;
+            animation: float 6s linear infinite;
+            opacity: 0;
+            z-index: 1;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) scale(0.5); opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="hearts-container"></div>
+
+    <div class="container" id="questionContainer">
+        <div class="gif-container">
+            <img src="https://media.tenor.com/K_ulL-c4iqAAAAAi/cute-cat.gif" alt="Cute Cat" id="mainImage">
+        </div>
+        <h1>Beni Seviyormusun? 🌹</h1>
+        <div class="buttons">
+            <button id="yesBtn" onclick="acceptLove()">Evet! ❤️</button>
+            <button id="noBtn">Hayır 😢</button>
+        </div>
+    </div>
+
+    <div class="container" id="successMessage">
+        <div class="gif-container">
+            <img src="https://media.tenor.com/gUiu1zyxfzYAAAAi/bear-kiss-bear-kisses.gif" alt="Happy Bear">
+        </div>
+        <h1>Ehehe Beni Sevdiğini Biliyodum! 💖</h1>
+    </div>
+
+    <script>
+        let escapeCount = 0;
+        let isMoving = false;
+        const messages = [
+            "Hayır 😢",
+            "Emin misin? 🥺",
+            "Gerçekten mi? 💔",
+            "Lütfeen! 😭",
+            "Yine kaçtı! 😅",
+            "Yakalayamadın! 😜",
+            "Hızlıyım! 🏃",
+            "Pes etme! 💕"
+        ];
+
+        const noBtn = document.getElementById('noBtn');
+
+        // Mouse ile hayır butonunu takip et
+        noBtn.addEventListener('mouseenter', moveButton);
+        noBtn.addEventListener('click', moveButton);
+
+        // Hayır butonunu yumuşak bir şekilde kaçırma fonksiyonu
+        function moveButton(e) {
+            // Eğer buton hareket ediyorsa tekrar tetikleme
+            if (isMoving) return;
+            
+            isMoving = true;
+            
+            // İlk kaçışta butonu fixed position yap
+            if (!noBtn.classList.contains('escaping')) {
+                noBtn.classList.add('escaping');
+                const rect = noBtn.getBoundingClientRect();
+                noBtn.style.left = rect.left + 'px';
+                noBtn.style.top = rect.top + 'px';
+            }
+            
+            // Buton metnini değiştir ve sonuna gelince başa dön
+            escapeCount++;
+            if (escapeCount >= messages.length) {
+                escapeCount = 1; // İlk mesajı atla, ikinciden başla
+            }
+            noBtn.textContent = messages[escapeCount];
+            
+            // Güvenli alan hesapla (butonun tamamen ekran içinde kalması için)
+            const padding = 30;
+            const btnWidth = noBtn.offsetWidth;
+            const btnHeight = noBtn.offsetHeight;
+            
+            const minX = padding;
+            const maxX = window.innerWidth - btnWidth - padding;
+            const minY = padding;
+            const maxY = window.innerHeight - btnHeight - padding;
+            
+            // Rastgele yeni pozisyon hesapla (ekran sınırları içinde)
+            let x = Math.random() * (maxX - minX) + minX;
+            let y = Math.random() * (maxY - minY) + minY;
+            
+            // Butonu yumuşak bir şekilde hareket ettir
+            noBtn.style.left = `${x}px`;
+            noBtn.style.top = `${y}px`;
+            
+            // Hareket tamamlandıktan sonra tekrar hareket edebilir
+            setTimeout(() => {
+                isMoving = false;
+            }, 500);
+        }
+
+        // Evet butonuna basınca olacaklar
+        function acceptLove() {
+            document.getElementById('questionContainer').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'flex';
+            createHearts();
+        }
+
+        // Arka plan kalp efekti
+        function createHearts() {
+            const container = document.getElementById('hearts-container');
+            
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.innerHTML = '❤️';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = Math.random() * 3 + 2 + 's';
+                heart.style.fontSize = Math.random() * 20 + 20 + 'px';
+                
+                container.appendChild(heart);
+                
+                // Performans için kalpleri sil
+                setTimeout(() => {
+                    heart.remove();
+                }, 5000);
+            }, 300);
+        }
+    </script>
+</body>
+</html>
